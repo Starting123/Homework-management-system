@@ -1,0 +1,28 @@
+services:
+#  rabbitmq:
+#    image: rabbitmq:3-management
+#    container_name: rabbitmq
+#    restart: always
+#    ports:
+#      - "5672:5672"   # สำหรับการเชื่อมต่อจากแอปพลิเคชัน
+#      - "15672:15672" # สำหรับ Management UI
+#    environment:
+#      RABBITMQ_DEFAULT_USER: user  # ตั้งค่าชื่อผู้ใช้
+#      RABBITMQ_DEFAULT_PASS: password  # ตั้งค่ารหัสผ่าน
+#    volumes:
+#      - rabbitmq_data:/var/lib/rabbitmq  # เก็บข้อมูล RabbitMQ
+#      -
+  postgres:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USERNAME: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - "postgresql:/var/lib/postgresql/data"
+
+volumes:
+  rabbitmq_data:
+  postgresql:
+    driver: local
