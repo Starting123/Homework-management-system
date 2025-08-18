@@ -1,0 +1,39 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Port=5432;Database=postgres;User Id=admin;Password=postgres"
+  },
+  "Jwt": {
+    "Secret": "EoJkmfcZ1mZ4cZP9E4Niyan8gflGUDTq",
+    "Issuer": "https://localhost:3880",
+    "Audience": "https://localhost:3880",
+    "ExpireDays": 100
+  },
+  "Client": {
+    "Domain": "https://localhost:3880",
+    "WebUrl": "https://6f8bf57b9aae.ngrok.app",
+    "Path": {
+      "Home": "",
+      "ReceiptUpload": "receipt",
+      "ReceiptHistory": "receiptHistory",
+      "Confirm": "confirm",
+      "QRCode": "qrcode",
+      "Profile": "profile"
+    }
+  },
+  "QrCodeSettings": {
+    "BaseUrl": "https://staffsunsilkxbus.outliermatrix.com"
+  },
+  "Line": {
+    "ChannelAccessToken": "bpIIgUlim4RF3TnUOAcQHGXP75ytNvmV4PKMHdc86EmlvfmPQgrBn305PmflgPYf6KqV8Y6B2yTg/WUNY/ELtAo3JmKx1Gkfw3G9KUFWctnwEe0oe4CKYyWt9qXbMgo4SeFXrHm10Gcq/KOOI11y9QdB04t89/1O/w1cDnyilFU=",
+    "Theme": {
+      "PrimaryColor": "#D73027",
+      "SecondaryColor": "#000000"
+    }
+  }
+}

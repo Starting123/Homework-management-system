@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.002.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Outlier.Application", "Outlier.Application.csproj", "{0EAA5B47-7BA0-4BA2-885C-EFBDCBC1DFC5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Outlier.Api", "..\Outlier.Api\Outlier.Api.csproj", "{CB940660-B266-44A4-862B-D41AE18B5DC4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0EAA5B47-7BA0-4BA2-885C-EFBDCBC1DFC5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0EAA5B47-7BA0-4BA2-885C-EFBDCBC1DFC5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0EAA5B47-7BA0-4BA2-885C-EFBDCBC1DFC5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0EAA5B47-7BA0-4BA2-885C-EFBDCBC1DFC5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CB940660-B266-44A4-862B-D41AE18B5DC4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CB940660-B266-44A4-862B-D41AE18B5DC4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CB940660-B266-44A4-862B-D41AE18B5DC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CB940660-B266-44A4-862B-D41AE18B5DC4}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {96A047D4-52A1-4530-AA3F-20218A733EC7}
+	EndGlobalSection
+EndGlobal

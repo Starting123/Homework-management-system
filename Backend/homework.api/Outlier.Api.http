@@ -1,0 +1,6 @@
+@Outlier.Api_HostAddress = http://localhost:3880
+
+GET {{Outlier.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
