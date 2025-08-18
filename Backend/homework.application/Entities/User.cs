@@ -4,22 +4,46 @@ namespace homework.application.Entities;
 
 public class User
 {
-    [Key]
     public Guid Id { get; set; }
+
+    [Required]
+    [StringLength(100)]
     public string LineUserId { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(200)]
     public string LineDisplayName { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(500)]
     public string LinePictureUrl { get; set; } = string.Empty;
+
+    [StringLength(100)]
     public string? LineId { get; set; }
+
+    [StringLength(100)]
     public string? FirstName { get; set; }
+
+    [StringLength(100)]
     public string? LastName { get; set; }
+
+    [StringLength(100)]
     public string? Nickname { get; set; }
+
+    [StringLength(50)]
     public string? Role { get; set; } = "Student";
+
+    [StringLength(50)]
     public string? Code { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     public User()
     {
+        Id = Guid.NewGuid();
+        CreatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTime.UtcNow;
     }
 
     public User(
@@ -40,6 +64,7 @@ public class User
         LineId = lineId;
         FirstName = firstName;
         LastName = lastName;
+        Code = code;
         Role = role;
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
@@ -49,9 +74,10 @@ public class User
         Guid id,
         string lineUserId,
         string lineDisplayName,
-        string linePictureUrl)
+        string linePictureUrl,
+        string code)
     {
-        return new User(id, lineUserId, lineDisplayName, linePictureUrl);
+        return new User(id, lineUserId, lineDisplayName, linePictureUrl, code);
     }
 
     public void Update(

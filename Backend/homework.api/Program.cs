@@ -22,23 +22,22 @@ services.AddRouting(opt => opt.LowercaseUrls = true);
 
 services.AddHttpContextAccessor();
 
-// Add Entity Framework with PostgreSQL
 services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
-// Add MediatR
-services.AddMediatR(typeof(homework.application.Entities.User).Assembly);
+services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssembly(typeof(ApplicationDbContext).Assembly);
+});
 
 var app = builder.Build();
 
-// Apply migrations
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     context.Database.Migrate();
 }
 
-// Configure the HTTP request pipeline.
 if (environment.IsDevelopment())
 {
     app.UseSwagger();

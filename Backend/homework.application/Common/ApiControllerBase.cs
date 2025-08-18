@@ -10,10 +10,19 @@ namespace homework.application.Common;
 [Route("api/[controller]")]
 public abstract class ApiControllerBase<T> : ControllerBase
 {
-    protected readonly ILogger<T> _logger;
+    private ISender? mediator;
+    private ILogger<T>? logger;
+    private Claim? claim;
 
-    protected ApiControllerBase(ILogger<T> logger)
-    {
-        _logger = logger;
-    }
+    protected ISender Mediator =>
+        this.mediator ??= this.HttpContext.RequestServices.GetRequiredService<ISender>();
+
+    protected ILogger<T> Logger =>
+        this.logger ??= this.HttpContext.RequestServices.GetRequiredService<ILogger<T>>();
+
+    protected Claim? Claim =>
+        this.claim ??= this.User.FindFirst(u => u.Type == ClaimTypes.NameIdentifier);
+
+    public Claim? Email =>
+        this.claim ??= this.User.FindFirst(u => u.Type == ClaimTypes.Email);
 }
