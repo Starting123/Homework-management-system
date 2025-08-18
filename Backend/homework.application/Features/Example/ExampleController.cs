@@ -86,7 +86,6 @@ public class ExampleController : ControllerBase
         return NoContent();
     }
 
-    // DELETE: api/Example/5
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteExample(int id)
     {
