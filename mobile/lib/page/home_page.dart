@@ -1,139 +1,145 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/widget/custom_scaffold.dart';
-import 'package:mobile/constants/app_colors.dart';
+import 'package:get/get.dart';
+import '../controller/user_controller.dart';
+import '../widget/custom_scaffold.dart';
+import '../constants/app_colors.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final userController = Get.find<UserController>();
+
     return CustomScaffold(
-      title: 'Homework Management',
+      title: 'หน้าหลัก',
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Welcome Section
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome to Homework Management',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Organize and track your homework assignments efficiently',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
+            Obx(
+              () => Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundImage:
+                            userController.user.value?.linePictureUrl != null
+                            ? NetworkImage(
+                                userController.user.value!.linePictureUrl!,
+                              )
+                            : null,
+                        child: userController.user.value?.linePictureUrl == null
+                            ? const Icon(Icons.person, size: 30)
+                            : null,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'สวัสดี, ${userController.user.value?.displayName ?? 'นักเรียน'}!',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'บทบาท: ${userController.user.value?.role ?? 'นักเรียน'}',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: AppColors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-
             const SizedBox(height: 24),
-
-            // Quick Actions
             Text(
-              'Quick Actions',
-              style: Theme.of(context).textTheme.titleLarge,
+              'เมนูหลัก',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 16),
-
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add Homework'),
+            Expanded(
+              child: GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                children: [
+                  _buildNavigationCard(
+                    context,
+                    icon: Icons.person,
+                    title: 'โปรไฟล์',
+                    subtitle: 'จัดการข้อมูลส่วนตัว',
+                    color: AppColors.primary,
+                    onTap: () => userController.goToProfile(context),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.list),
-                    label: const Text('View All'),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 24),
-
-            // Recent Homework
-            Text(
-              'Recent Homework',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 16),
-
-            // Example homework items
-            Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.primary,
-                  child: const Icon(Icons.book, color: AppColors.textInverse),
-                ),
-                title: const Text('Math Assignment'),
-                subtitle: const Text('Due: Tomorrow'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {},
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.secondary,
-                  child: const Icon(
-                    Icons.science,
-                    color: AppColors.textInverse,
-                  ),
-                ),
-                title: const Text('Science Project'),
-                subtitle: const Text('Due: Next Week'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {},
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.info,
-                  child: const Icon(
-                    Icons.language,
-                    color: AppColors.textInverse,
-                  ),
-                ),
-                title: const Text('English Essay'),
-                subtitle: const Text('Due: Friday'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {},
-              ),
-            ),
-
-            const Spacer(),
-
-            // Bottom action
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {},
-                child: const Text('View All Homework'),
+                ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavigationCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 4,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 32, color: color),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

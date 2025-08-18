@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:get/get.dart' show Get, Inst;
 
 import '../constants/endpoints.dart';
+import '../controller/loading_controller.dart';
 
 class DioService {
   static BaseOptions options = BaseOptions(
@@ -13,6 +15,11 @@ class DioService {
   );
 
   late final Dio _dio;
+  final LoadingController loadingController = Get.find<LoadingController>();
+
+  DioService({required Dio dioClient}) {
+    _dio = dioClient;
+  }
 
   Future<Response> tryGetAsync(
     String uri, {
@@ -24,6 +31,7 @@ class DioService {
     ResponseType? responseType,
   }) async {
     try {
+      loadingController.showLoading();
       final response = await _dio.get(
         uri,
         queryParameters: queryParameters,
@@ -31,6 +39,8 @@ class DioService {
         cancelToken: cancelToken,
         onReceiveProgress: onReceiveProgress,
       );
+
+      loadingController.hideLoading();
 
       return response;
     } on DioException catch (ex) {
@@ -41,7 +51,9 @@ class DioService {
       }
 
       rethrow;
-    } finally {}
+    } finally {
+      loadingController.hideLoading();
+    }
   }
 
   Future<Response> tryPostAsync(
@@ -56,7 +68,8 @@ class DioService {
     String contentType = 'application/json',
   }) async {
     try {
-      final Response response = await _dio.post(
+      loadingController.showLoading();
+      final response = await _dio.post(
         uri,
         data: data,
         queryParameters: queryParameters,
@@ -65,6 +78,8 @@ class DioService {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
+
+      loadingController.hideLoading();
 
       return response;
     } on DioException catch (ex) {
@@ -75,7 +90,9 @@ class DioService {
       }
 
       rethrow;
-    } finally {}
+    } finally {
+      loadingController.hideLoading();
+    }
   }
 
   Future<Response> tryPutAsync(
@@ -90,7 +107,8 @@ class DioService {
     String contentType = 'application/json',
   }) async {
     try {
-      final Response response = await _dio.put(
+      loadingController.showLoading();
+      final response = await _dio.put(
         uri,
         data: data,
         queryParameters: queryParameters,
@@ -99,6 +117,8 @@ class DioService {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
+
+      loadingController.hideLoading();
 
       return response;
     } on DioException catch (ex) {
@@ -109,7 +129,9 @@ class DioService {
       }
 
       rethrow;
-    } finally {}
+    } finally {
+      loadingController.hideLoading();
+    }
   }
 
   Future<Response> tryDeleteAsync(
@@ -123,13 +145,16 @@ class DioService {
     bool requiresAuthToken = false,
   }) async {
     try {
-      final Response response = await _dio.delete(
+      loadingController.showLoading();
+      final response = await _dio.delete(
         uri,
         data: data,
         queryParameters: queryParameters,
         options: Options(),
         cancelToken: cancelToken,
       );
+
+      loadingController.hideLoading();
 
       return response;
     } on DioException catch (ex) {
@@ -140,6 +165,8 @@ class DioService {
       }
 
       rethrow;
-    } finally {}
+    } finally {
+      loadingController.hideLoading();
+    }
   }
 }

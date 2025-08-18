@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using homework.application.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using MediatR;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -24,6 +25,9 @@ services.AddHttpContextAccessor();
 // Add Entity Framework with PostgreSQL
 services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
+
+// Add MediatR
+services.AddMediatR(typeof(homework.application.Entities.User).Assembly);
 
 var app = builder.Build();
 
