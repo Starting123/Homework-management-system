@@ -15,6 +15,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<Subject> Subjects { get; set; }
     public DbSet<HomeWork> HomeWorks { get; set; }
     public DbSet<HomeWorkFiles> HomeWorkFiles { get; set; }
+    public DbSet<Choice> Choices { get; set; }
+    public DbSet<HomeWorkHistory> HomeWorkHistories { get; set; }
+    public DbSet<HomeWorkHistoryFile> HomeWorkHistoryFiles { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

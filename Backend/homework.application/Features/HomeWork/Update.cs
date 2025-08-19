@@ -39,6 +39,7 @@ public partial class HomeWorkController
             UpdateHomeWorkResult.SubjectNotFound => NotFound("Subject not found"),
             UpdateHomeWorkResult.TooManyChoices => BadRequest("Maximum 5 choices allowed"),
             UpdateHomeWorkResult.DuplicateChoiceSequence => BadRequest("Choice sequence numbers must be unique"),
+            UpdateHomeWorkResult.MultipleCorrectAnswers => BadRequest("Only one choice can be marked as correct"),
             _ => StatusCode(500, "Unexpected error occurred.")
         };
     }
@@ -59,7 +60,8 @@ public record UpdateHomeWorkRequest(
 
 public record UpdateChoiceRequest(
     int Seq,
-    string Name
+    string Name,
+    bool IsCorrect = false
 );
 
 public record UpdateHomeWorkResponse(
@@ -81,7 +83,8 @@ public record UpdateHomeWorkResponse(
 public record UpdateChoiceResponse(
     Guid Id,
     int Sequence,
-    string Name
+    string Name,
+    bool IsCorrect
 );
 
 public record UpdateHomeWorkResult
@@ -92,6 +95,7 @@ public record UpdateHomeWorkResult
     public record SubjectNotFound : UpdateHomeWorkResult;
     public record TooManyChoices : UpdateHomeWorkResult;
     public record DuplicateChoiceSequence : UpdateHomeWorkResult;
+    public record MultipleCorrectAnswers : UpdateHomeWorkResult;
 }
 
 public record UpdateHomeWorkCommand(
@@ -159,11 +163,16 @@ internal sealed class UpdateHomeWorkCommandHandler(ApplicationDbContext dbContex
                 return new UpdateHomeWorkResult.TooManyChoices();
             }
 
-            // Check for duplicate choice sequences
             var choiceSequences = request.Choices.Select(c => c.Seq).ToList();
             if (choiceSequences.Count != choiceSequences.Distinct().Count())
             {
                 return new UpdateHomeWorkResult.DuplicateChoiceSequence();
+            }
+
+            var correctChoices = request.Choices.Count(c => c.IsCorrect);
+            if (correctChoices > 1)
+            {
+                return new UpdateHomeWorkResult.MultipleCorrectAnswers();
             }
         }
 
@@ -191,7 +200,7 @@ internal sealed class UpdateHomeWorkCommandHandler(ApplicationDbContext dbContex
 
             // Add new choices
             homeWork.Choices = request.Choices.Select(choice => 
-                Choice.Create(choice.Name, choice.Seq, homeWork.Id)
+                Choice.Create(choice.Name, choice.Seq, homeWork.Id, choice.IsCorrect)
             ).ToList();
         }
         else
@@ -208,7 +217,7 @@ internal sealed class UpdateHomeWorkCommandHandler(ApplicationDbContext dbContex
 
         // Create response
         var choiceResponses = homeWork.Choices?.Select(c => 
-            new UpdateChoiceResponse(c.Id, c.Sequence, c.Name)
+            new UpdateChoiceResponse(c.Id, c.Sequence, c.Name, c.IsCorrect)
         ).ToList();
 
         var response = new UpdateHomeWorkResponse(

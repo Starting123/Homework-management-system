@@ -46,6 +46,7 @@ class UserController extends GetxController {
   }
 
   Future<bool> loginWithLine(BuildContext context) async {
+    //handle Role ตรงนี้ ถ้า role == Teacher ให้กลับไปหน้า teacher homepage ถ้า admin ไปหน้า adminHomePage
     try {
       isLoading.value = true;
 

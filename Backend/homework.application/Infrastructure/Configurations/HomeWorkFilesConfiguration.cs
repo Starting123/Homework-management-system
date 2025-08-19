@@ -22,11 +22,17 @@ public class HomeWorkFilesConfiguration : IEntityTypeConfiguration<HomeWorkFiles
             .IsRequired();
 
         builder.Property(x => x.CreatedAt)
-            .IsRequired();  
+            .IsRequired();
+
+        builder.Property(x => x.IsActive)
+            .IsRequired();
 
         builder.HasOne(x => x.HomeWork)
             .WithMany(x => x.HomeWorkFiles)
             .HasForeignKey(x => x.HomeWorkId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Add index for better performance when querying by HomeWorkId
+        builder.HasIndex(x => x.HomeWorkId);
     }
 }

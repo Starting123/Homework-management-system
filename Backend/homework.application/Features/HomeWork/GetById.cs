@@ -47,7 +47,8 @@ public record GetHomeWorkByIdResponse(
 public record GetHomeWorkByIdChoiceResponse(
     Guid Id,
     int Sequence,
-    string Name
+    string Name,
+    bool IsCorrect
 );
 
 public record GetHomeWorkByIdResult
@@ -77,9 +78,8 @@ internal sealed class GetHomeWorkByIdCommandHandler(ApplicationDbContext dbConte
             return new GetHomeWorkByIdResult.NotFound();
         }
 
-        // Map to response
         var choiceResponses = homeWork.Choices?.Select(c => 
-            new GetHomeWorkByIdChoiceResponse(c.Id, c.Sequence, c.Name)
+            new GetHomeWorkByIdChoiceResponse(c.Id, c.Sequence, c.Name, c.IsCorrect)
         ).OrderBy(c => c.Sequence).ToList();
 
         var response = new GetHomeWorkByIdResponse(

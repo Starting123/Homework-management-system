@@ -36,6 +36,7 @@ public partial class HomeWorkController
             CreateHomeWorkResult.SubjectNotFound => NotFound("Subject not found"),
             CreateHomeWorkResult.TooManyChoices => BadRequest("Maximum 5 choices allowed"),
             CreateHomeWorkResult.DuplicateChoiceSequence => BadRequest("Choice sequence numbers must be unique"),
+            CreateHomeWorkResult.MultipleCorrectAnswers => BadRequest("Only one choice can be marked as correct"),
             _ => StatusCode(500, "Unexpected error occurred.")
         };
     }
@@ -56,7 +57,8 @@ public record CreateHomeWorkRequest(
 
 public record CreateChoiceRequest(
     int Seq,
-    string Name
+    string Name,
+    bool IsCorrect = false
 );
 
 public record CreateHomeWorkResponse(
@@ -77,7 +79,8 @@ public record CreateHomeWorkResponse(
 public record CreateChoiceResponse(
     Guid Id,
     int Sequence,
-    string Name
+    string Name,
+    bool IsCorrect
 );
 
 public record CreateHomeWorkResult
@@ -87,6 +90,7 @@ public record CreateHomeWorkResult
     public record SubjectNotFound : CreateHomeWorkResult;
     public record TooManyChoices : CreateHomeWorkResult;
     public record DuplicateChoiceSequence : CreateHomeWorkResult;
+    public record MultipleCorrectAnswers : CreateHomeWorkResult;
 }
 
 public record CreateHomeWorkCommand(
@@ -142,6 +146,12 @@ internal sealed class CreateHomeWorkCommandHandler(ApplicationDbContext dbContex
             {
                 return new CreateHomeWorkResult.DuplicateChoiceSequence();
             }
+
+            var correctChoices = request.Choices.Count(c => c.IsCorrect);
+            if (correctChoices > 1)
+            {
+                return new CreateHomeWorkResult.MultipleCorrectAnswers();
+            }
         }
 
         var homeWork = new HomeWork(
@@ -160,7 +170,7 @@ internal sealed class CreateHomeWorkCommandHandler(ApplicationDbContext dbContex
         if (request.IsChoice && request.Choices != null)
         {
             homeWork.Choices = request.Choices.Select(choice => 
-                Choice.Create(choice.Name, choice.Seq, homeWork.Id)
+                Choice.Create(choice.Name, choice.Seq, homeWork.Id, choice.IsCorrect)
             ).ToList();
         }
 
@@ -168,7 +178,7 @@ internal sealed class CreateHomeWorkCommandHandler(ApplicationDbContext dbContex
         await dbContext.SaveChangesAsync(cancellationToken);
 
         var choiceResponses = homeWork.Choices?.Select(c => 
-            new CreateChoiceResponse(c.Id, c.Sequence, c.Name)
+            new CreateChoiceResponse(c.Id, c.Sequence, c.Name, c.IsCorrect)
         ).ToList();
 
         var response = new CreateHomeWorkResponse(
