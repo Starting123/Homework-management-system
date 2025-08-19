@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mobile/constants/app_theme.dart' show AppTheme;
-import 'package:mobile/controller/user_controller.dart';
 import 'package:mobile/controller/auth_controller.dart';
 import 'package:mobile/controller/loading_controller.dart';
+import 'package:mobile/controller/user_controller.dart';
+
 import 'router/app_routes.dart';
 import 'service/line_auth_service.dart';
 import 'util/shared_preferences_service.dart';
@@ -20,8 +21,23 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final userController = Get.find<UserController>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await userController.loginWithLine(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

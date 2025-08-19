@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+
+import '../models/submit_form_response_model.dart';
 import '../models/user_model.dart';
 import '../service/line_auth_service.dart';
 import '../service/user_service.dart';
@@ -53,25 +55,21 @@ class UserController extends GetxController {
         lineUserId.value = lineUserData.lineUserId;
         lineDisplayName.value = lineUserData.displayName;
         lineImage.value =
-            lineUserData.linePictureUrl ?? 'https://via.placeholder.com/150';
+            lineUserData.linePictureUrl ??
+            'https://www.vhv.rs/dpng/d/558-5589426_become-a-meeting-guest-guest-icon-png-transparent.png';
 
         final response = await UserService().loginWithLine(
           lineUserData.lineUserId,
         );
 
-        if (response != null && response.statusCode == 200) {
+        if (response.statusCode == 200) {
           final userModel = UserModel.fromJson(response.data);
 
-          if (userModel.role == 'Student' && userModel.userId.isNotEmpty) {
-            user.value = userModel;
-            isAuthenticated.value = true;
-            isFormSubmitted.value = true;
-            context.go('/');
-            return true;
-          } else {
-            ToastWidget.showError('Only students can access this application.');
-            return false;
-          }
+          user.value = userModel;
+          isAuthenticated.value = true;
+          isFormSubmitted.value = true;
+          context.go('/');
+          return true;
         } else {
           isAuthenticated.value = true;
           isFormSubmitted.value = false;
@@ -95,6 +93,7 @@ class UserController extends GetxController {
     required String lastName,
     required String nickname,
     required String lineId,
+    String? code,
     required BuildContext context,
   }) async {
     try {
@@ -106,15 +105,23 @@ class UserController extends GetxController {
         lastName: lastName,
         nickname: nickname,
         lineId: lineId,
+        code: code,
       );
 
       if (response != null) {
-        final userModel = UserModel.fromJson(response.data);
+        final responseModel = SubmitFormResponseModel.fromJson(response.data);
+        final userModel = responseModel.user;
 
         if (userModel.role == 'Student' && userModel.userId.isNotEmpty) {
           user.value = userModel;
           isAuthenticated.value = true;
           isFormSubmitted.value = true;
+
+          // Show success message if buddy was created
+          if (responseModel.isBuddyCreated) {
+            ToastWidget.showSuccess('สร้าง Buddy relationship สำเร็จ!');
+          }
+
           context.go('/');
           return true;
         } else {
@@ -126,7 +133,12 @@ class UserController extends GetxController {
         return false;
       }
     } catch (e) {
-      ToastWidget.showErrorWithException('Failed to submit form', "");
+      // Check if it's a code already exists error
+      if (e.toString().contains('Code already exists')) {
+        ToastWidget.showError('ไม่สามารถใช้รหัสนี้ได้');
+      } else {
+        ToastWidget.showErrorWithException('Failed to submit form', "");
+      }
       return false;
     } finally {
       isLoading.value = false;

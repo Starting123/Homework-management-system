@@ -10,9 +10,6 @@ public class HomeWorkFiles
     [StringLength(255)]
     public string FileName { get; set; } = string.Empty;
 
-    [StringLength(500)]
-    public string? FilePath { get; set; }
-
     [StringLength(100)]
     public string? FileType { get; set; }
 
@@ -24,7 +21,6 @@ public class HomeWorkFiles
     public DateTime? UpdatedAt { get; set; }
     public bool IsActive { get; set; } = true;
 
-    // Navigation property
     public virtual HomeWork HomeWork { get; set; }
 
     public HomeWorkFiles()

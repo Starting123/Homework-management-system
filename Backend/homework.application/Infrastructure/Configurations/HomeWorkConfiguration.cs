@@ -15,6 +15,9 @@ public class HomeWorkConfiguration : IEntityTypeConfiguration<HomeWork>
             .IsRequired()
             .HasMaxLength(200);
 
+        builder.Property(x => x.Description)
+            .HasMaxLength(500);
+
         builder.Property(x => x.Sequence)
             .IsRequired();
 
@@ -27,7 +30,6 @@ public class HomeWorkConfiguration : IEntityTypeConfiguration<HomeWork>
         builder.Property(x => x.IsActive)
             .IsRequired();
 
-        // Relationships
         builder.HasOne(x => x.Subject)
             .WithMany()
             .HasForeignKey(x => x.SubjectId)
@@ -37,5 +39,10 @@ public class HomeWorkConfiguration : IEntityTypeConfiguration<HomeWork>
             .WithOne(x => x.HomeWork)
             .HasForeignKey(x => x.HomeWorkId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(x => x.Choices)
+            .WithOne(x => x.HomeWork)
+            .HasForeignKey(x => x.HomeWorkId)
+            .OnDelete(DeleteBehavior.Cascade);  
     }
 }

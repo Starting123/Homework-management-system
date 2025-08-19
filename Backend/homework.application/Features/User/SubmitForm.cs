@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using homework.application.Infrastructure;
 using homework.application.Entities;
+using homework.application.Common.Extensions;
 
 namespace homework.application.Features.User;
 
@@ -19,13 +20,16 @@ public partial class UserController
                 request.FirstName,
                 request.LastName,
                 request.Nickname,
-                request.LineId
+                request.LineId,
+                request.Code
             ),
             cancellationToken);
 
         return result switch
         {
             SubmitFormResult.Success success => Ok(success.User),
+            SubmitFormResult.CodeAlreadyExists message => BadRequest(message.Message),
+            SubmitFormResult.BuddyCreated => Ok(new { message = "Buddy created successfully", user = result }),
             _ => StatusCode(500, "Unexpected error occurred.")
         };
     }
@@ -36,7 +40,8 @@ public record SubmitFormRequest(
     string FirstName,
     string LastName,
     string Nickname,
-    string LineId
+    string LineId,
+    string? Code
 );
 
 public record SubmitFormResponse(
@@ -53,14 +58,24 @@ public record SubmitFormResponse(
 public record SubmitFormResult
 {
     public record Success(SubmitFormResponse User) : SubmitFormResult;
+    public record CodeAlreadyExists(string Message) : SubmitFormResult;
+    public record BuddyCreated(SubmitFormResponse User, BuddyResponse Buddy) : SubmitFormResult;
 }
+
+public record BuddyResponse(
+    Guid Id,
+    Guid UserId1,
+    Guid UserId2,
+    string CodeRef
+);
 
 public record SubmitFormCommand(
     string LineUserId,
     string FirstName,
     string LastName,
     string Nickname,
-    string LineId
+    string LineId,
+    string? Code
 ) : IRequest<SubmitFormResult>;
 
 internal sealed class SubmitFormCommandHandler(ApplicationDbContext dbContext)
@@ -98,15 +113,33 @@ internal sealed class SubmitFormCommandHandler(ApplicationDbContext dbContext)
         }
         else
         {
+            if (!string.IsNullOrEmpty(request.Code))
+            {
+                var existingBuddy = await dbContext.Buddies
+                    .FirstOrDefaultAsync(b => b.CodeRef == request.Code, cancellationToken);
+
+                if (existingBuddy != null)
+                {
+                    return new SubmitFormResult.CodeAlreadyExists("ไม่สามารถ ใช้รหัสนี้ได้");
+                }
+            }
+
+            var existingCodes = await dbContext.Buddies
+                .Select(b => b.CodeRef)
+                .ToListAsync(cancellationToken);
+
+            var userCode = CodeGenerator.GenerateUniqueCode(existingCodes);
+
             var newUser = new homework.application.Entities.User(
                 Guid.NewGuid(),
                 request.LineUserId,
-                "", // LineDisplayName - will be updated
-                "", // LinePictureUrl - will be updated
+                "",
+                "",
                 request.LineId,
                 request.FirstName,
                 request.LastName,
-                "Student" // Default role
+                "Student",
+                userCode
             )
             {
                 Nickname = request.Nickname
@@ -114,6 +147,20 @@ internal sealed class SubmitFormCommandHandler(ApplicationDbContext dbContext)
 
             dbContext.Users.Add(newUser);
             await dbContext.SaveChangesAsync(cancellationToken);
+
+            Buddy? buddy = null;
+            if (!string.IsNullOrEmpty(request.Code))
+            {
+                var buddyUser = await dbContext.Users
+                    .FirstOrDefaultAsync(u => u.Code == request.Code, cancellationToken);
+
+                if (buddyUser != null)
+                {
+                    buddy = Buddy.Create(newUser.Id, buddyUser.Id, request.Code);
+                    dbContext.Buddies.Add(buddy);
+                    await dbContext.SaveChangesAsync(cancellationToken);
+                }
+            }
 
             var response = new SubmitFormResponse(
                 newUser.Id,
@@ -125,6 +172,17 @@ internal sealed class SubmitFormCommandHandler(ApplicationDbContext dbContext)
                 newUser.LinePictureUrl,
                 newUser.Role ?? "Student"
             );
+
+            if (buddy != null)
+            {
+                var buddyResponse = new BuddyResponse(
+                    buddy.Id,
+                    buddy.UserId1,
+                    buddy.UserId2,
+                    buddy.CodeRef
+                );
+                return new SubmitFormResult.BuddyCreated(response, buddyResponse);
+            }
 
             return new SubmitFormResult.Success(response);
         }

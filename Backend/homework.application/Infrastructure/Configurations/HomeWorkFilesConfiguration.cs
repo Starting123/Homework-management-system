@@ -15,12 +15,6 @@ public class HomeWorkFilesConfiguration : IEntityTypeConfiguration<HomeWorkFiles
             .IsRequired()
             .HasMaxLength(255);
 
-        builder.Property(x => x.FilePath)
-            .HasMaxLength(500);
-
-        builder.Property(x => x.FileType)
-            .HasMaxLength(100);
-
         builder.Property(x => x.FileSize)
             .IsRequired();
 
@@ -28,10 +22,7 @@ public class HomeWorkFilesConfiguration : IEntityTypeConfiguration<HomeWorkFiles
             .IsRequired();
 
         builder.Property(x => x.CreatedAt)
-            .IsRequired();
-
-        builder.Property(x => x.IsActive)
-            .IsRequired();
+            .IsRequired();  
 
         builder.HasOne(x => x.HomeWork)
             .WithMany(x => x.HomeWorkFiles)

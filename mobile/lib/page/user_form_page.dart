@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+
+import '../constants/app_colors.dart';
 import '../controller/user_controller.dart';
 import '../widget/custom_scaffold.dart';
-import '../constants/app_colors.dart';
 
 class UserFormPage extends StatefulWidget {
   const UserFormPage({super.key});
@@ -17,12 +19,12 @@ class _UserFormPageState extends State<UserFormPage> {
   final _lastNameController = TextEditingController();
   final _nicknameController = TextEditingController();
   final _lineIdController = TextEditingController();
+  final _codeController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     final userController = Get.find<UserController>();
-    // Pre-fill Line ID from Line login
     _lineIdController.text = userController.lineUserId.value;
   }
 
@@ -32,6 +34,7 @@ class _UserFormPageState extends State<UserFormPage> {
     _lastNameController.dispose();
     _nicknameController.dispose();
     _lineIdController.dispose();
+    _codeController.dispose();
     super.dispose();
   }
 
@@ -65,13 +68,19 @@ class _UserFormPageState extends State<UserFormPage> {
               ),
               const SizedBox(height: 32),
 
-              // First Name
               TextFormField(
                 controller: _firstNameController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'ชื่อ',
                   hintText: 'กรอกชื่อจริง',
-                  prefixIcon: Icon(Icons.person),
+                  prefixIcon: const Icon(Icons.person),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: AppColors.primary, width: 2),
+                  ),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -82,13 +91,19 @@ class _UserFormPageState extends State<UserFormPage> {
               ),
               const SizedBox(height: 16),
 
-              // Last Name
               TextFormField(
                 controller: _lastNameController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'นามสกุล',
                   hintText: 'กรอกนามสกุล',
-                  prefixIcon: Icon(Icons.person_outline),
+                  prefixIcon: const Icon(Icons.person_outline),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: AppColors.primary, width: 2),
+                  ),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -102,10 +117,17 @@ class _UserFormPageState extends State<UserFormPage> {
               // Nickname
               TextFormField(
                 controller: _nicknameController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'ชื่อเล่น',
                   hintText: 'กรอกชื่อเล่น',
-                  prefixIcon: Icon(Icons.face),
+                  prefixIcon: const Icon(Icons.face),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: AppColors.primary, width: 2),
+                  ),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -116,17 +138,103 @@ class _UserFormPageState extends State<UserFormPage> {
               ),
               const SizedBox(height: 16),
 
-              // Line ID
               TextFormField(
                 controller: _lineIdController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Line ID',
                   hintText: 'กรอก Line ID',
-                  prefixIcon: Icon(Icons.chat),
+                  prefixIcon: const Icon(Icons.chat),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: AppColors.primary, width: 2),
+                  ),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'กรุณากรอก Line ID';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Section Divider
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Divider(
+                        color: AppColors.textSecondary.withOpacity(0.3),
+                        thickness: 1,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        'Buddy System (ไม่บังคับ)',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Divider(
+                        color: AppColors.textSecondary.withOpacity(0.3),
+                        thickness: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Buddy Code Field (Optional)
+              TextFormField(
+                controller: _codeController,
+                decoration: InputDecoration(
+                  labelText: 'รหัสเพื่อน',
+                  hintText: 'กรอกรหัส 5 ตัวอักษรของเพื่อน',
+                  prefixIcon: const Icon(Icons.people),
+                  helperText:
+                      'หากมีรหัสของเพื่อน กรอกเพื่อสร้าง Buddy relationship',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppColors.primary.withOpacity(0.3),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: AppColors.primary, width: 2),
+                  ),
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                  LengthLimitingTextInputFormatter(5),
+                ],
+                onChanged: (value) {
+                  // Convert to lowercase
+                  if (value != _codeController.text) {
+                    _codeController.value = TextEditingValue(
+                      text: value.toLowerCase(),
+                      selection: TextSelection.collapsed(offset: value.length),
+                    );
+                  }
+                },
+                validator: (value) {
+                  // Code is optional, but if provided, it should be 5 characters
+                  if (value != null && value.isNotEmpty) {
+                    if (value.length != 5) {
+                      return 'รหัสต้องมี 5 ตัวอักษร';
+                    }
+                    // Check if contains only lowercase letters and numbers
+                    if (!RegExp(r'^[a-z0-9]{5}$').hasMatch(value)) {
+                      return 'รหัสต้องเป็นตัวอักษรพิมพ์เล็กและตัวเลขเท่านั้น';
+                    }
                   }
                   return null;
                 },
@@ -149,6 +257,9 @@ class _UserFormPageState extends State<UserFormPage> {
                                     lastName: _lastNameController.text,
                                     nickname: _nicknameController.text,
                                     lineId: _lineIdController.text,
+                                    code: _codeController.text.isNotEmpty
+                                        ? _codeController.text
+                                        : null,
                                     context: context,
                                   );
                               if (success) {}

@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 
 namespace homework.application.Entities;
 
@@ -6,34 +5,22 @@ public class User
 {
     public Guid Id { get; set; }
 
-    [Required]
-    [StringLength(100)]
     public string LineUserId { get; set; } = string.Empty;
 
-    [Required]
-    [StringLength(200)]
     public string LineDisplayName { get; set; } = string.Empty;
 
-    [Required]
-    [StringLength(500)]
     public string LinePictureUrl { get; set; } = string.Empty;
 
-    [StringLength(100)]
     public string? LineId { get; set; }
 
-    [StringLength(100)]
     public string? FirstName { get; set; }
 
-    [StringLength(100)]
     public string? LastName { get; set; }
 
-    [StringLength(100)]
     public string? Nickname { get; set; }
 
-    [StringLength(50)]
     public string? Role { get; set; } = "Student";
 
-    [StringLength(50)]
     public string? Code { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -55,7 +42,7 @@ public class User
         string? firstName = null,
         string? lastName = null,
         string? role = null,
-        string? code = null)
+        string code )
     {
         Id = id;
         LineUserId = lineUserId;
@@ -77,7 +64,7 @@ public class User
         string linePictureUrl,
         string code)
     {
-        return new User(id, lineUserId, lineDisplayName, linePictureUrl, code);
+        return new User(id, lineUserId, lineDisplayName, linePictureUrl, null, null, null, null, code);
     }
 
     public void Update(

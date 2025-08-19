@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:mobile/constants/endpoints.dart';
+
 import 'dio_service.dart';
 
 final _dio = Dio();
@@ -22,16 +23,21 @@ class UserService {
     required String lastName,
     required String nickname,
     required String lineId,
+    String? code,
   }) async {
-    return await _dioService.tryPostAsync(
-      '$endpoints/submit-form',
-      data: {
-        'lineUserId': lineUserId,
-        'firstName': firstName,
-        'lastName': lastName,
-        'nickname': nickname,
-        'lineId': lineId,
-      },
-    );
+    final data = {
+      'lineUserId': lineUserId,
+      'firstName': firstName,
+      'lastName': lastName,
+      'nickname': nickname,
+      'lineId': lineId,
+    };
+
+    // Only add code if it's not null or empty
+    if (code != null && code.isNotEmpty) {
+      data['code'] = code;
+    }
+
+    return await _dioService.tryPostAsync('$endpoints/submit-form', data: data);
   }
 }
